@@ -51,7 +51,7 @@ window/handheld/orientation=4
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/SharePlugin/plugin.cfg", "res://addons/Todo_Manager/plugin.cfg", "res://addons/export_helper/plugin.cfg")
+enabled=PackedStringArray("res://addons/SharePlugin/plugin.cfg", "res://addons/Todo_Manager/plugin.cfg", "res://addons/export_helper/plugin.cfg", "res://addons/gut/plugin.cfg")
 
 [gui]
 
