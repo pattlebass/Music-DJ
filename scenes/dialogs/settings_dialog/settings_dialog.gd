@@ -25,6 +25,8 @@ var locale_names := {
 func _ready() -> void:
 	super()
 	build()
+	
+	SoundfontManager.list_changed.connect(_refresh_sf_list)
 
 
 func build() -> void:
@@ -112,7 +114,7 @@ func build_soundfonts() -> Control:
 	vbox.add_child(default_btn)
 	
 	var theme_path = "res://assets/themes/%s/" % Options.theme
-	for custom_path in Options.get_custom_soundfont_list():
+	for custom_path in SoundfontManager.get_custom_soundfont_list():
 		var checkbox := CheckBox.new()
 		checkbox.text = Utils.truncate(custom_path.get_file().get_basename(), 28) # I hate this...
 		checkbox.button_group = default_btn.button_group
@@ -133,10 +135,9 @@ func build_soundfonts() -> Control:
 		delete_btn.theme_type_variation = &"ListItem"
 		delete_btn.pressed.connect(
 			func():
-				var err := DirAccess.remove_absolute(custom_path)
 				if Options.custom_soundfont_path == custom_path:
 					Options.custom_soundfont_path = ""
-				_refresh_sf_list()
+				var err := SoundfontManager.remove_soundfont(custom_path)
 				if err:
 					Utils.toast("Error: %s (%s)" % [error_string(err), err])
 		)
@@ -156,10 +157,9 @@ func build_soundfonts() -> Control:
 	import_dialog.files_selected.connect(
 		func(files: PackedStringArray):
 			for file in files:
-				var err := Options.import_soundfont(file)
+				var err := SoundfontManager.import_soundfont(file)
 				if err:
 					Utils.toast("Error for '%s': %s (%s)" % [file.get_file(), error_string(err), err])
-			_refresh_sf_list()
 	)
 	vbox.add_child(import_dialog)
 	

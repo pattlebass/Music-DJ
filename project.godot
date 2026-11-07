@@ -30,6 +30,7 @@ buses/default_bus_layout="uid://brqnmj4fv1j4i"
 
 Variables="*res://scenes/variables.gd"
 BoomBox="*res://scenes/boom_box/boom_box.tscn"
+SoundfontManager="*uid://vbg33rmaym41"
 Clipboard="*res://scenes/clipboard.gd"
 Utils="*res://scenes/utils.gd"
 Options="*res://scenes/options.gd"

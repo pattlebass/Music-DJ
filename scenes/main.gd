@@ -354,7 +354,7 @@ func _on_files_dropped(files: PackedStringArray) -> void:
 			["mdj", "mdjt", "mid"]:
 				import_dropped_project(path)
 			"sf2":
-				err = Options.import_soundfont(path)
+				err = SoundfontManager.import_soundfont(path)
 		if err:
 			Utils.toast("Error for '%s': %s (%s)" % [path.get_file(), error_string(err), err])
 
