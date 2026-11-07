@@ -172,7 +172,6 @@ func _on_audio_stream_player_finished() -> void:
 func convert_project(old_project: String) -> Song:
 	# DEPRECATED v2.0: Convert projects
 	var file := FileAccess.open(old_project, FileAccess.READ)
-	var song2 := Song.new()
 	
 	var json_song = JSON.parse_string(file.get_as_text())
 	
@@ -181,21 +180,18 @@ func convert_project(old_project: String) -> Song:
 		var err_msg := "File (%s) is not json format." % old_project
 		printerr(err_msg)
 		Utils.toast(err_msg)
-		return song2
+		return Song.new()
 	
 	file.close()
 	
 	if json_song is Array:
-		song2.data = json_song
-		return song2
+		return Song.new().from({"data": json_song})
 	
 	if json_song is Dictionary:
 		if json_song.format == 1:
-			song2.format = json_song.format
-			song2.bpm = json_song.bpm
-			song2.data = json_song.data
+			return Song.new().from(json_song)
 	
-	return song2
+	return Song.new()
 
 
 # TEMP and HACK-y
