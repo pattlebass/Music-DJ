@@ -45,8 +45,6 @@ func _ready() -> void:
 	
 	column_container.column_added.connect(_on_column_added_node)
 	
-	load_dialog.project_selected.connect(load_song_path)
-	
 	project_save_dialog.path_picked.connect(save_project)
 	export_save_dialog.path_picked.connect(export_song)
 	
@@ -57,7 +55,7 @@ func _ready() -> void:
 	get_window().min_size.x = ProjectSettings.get("display/window/size/viewport_width") * 0.75
 	get_window().min_size.y = ProjectSettings.get("display/window/size/viewport_height") * 0.75
 	
-	new_song()
+	BoomBox.new_song()
 	
 	if OS.get_name() == "Web":
 		var project := get_project_from_query()
@@ -221,12 +219,14 @@ func get_project_from_query() -> Song:
 		if err:
 			Utils.toast("Error parsing project from URL (code: %s)" % err)
 		else:
-			var song := Song.new().from(parser.data)
+			var song := Song.from(parser.data)
 			return song
 	return null
 
 
 func save_project(path: String) -> void:
+	var filename := path.get_file()
+	
 	# ProgressDialog
 	var progress_dialog: ProgressDialog = PROGRESS_DIALOG.instantiate()
 	add_child(progress_dialog)
@@ -247,13 +247,9 @@ func save_project(path: String) -> void:
 	tween.tween_property(progress_dialog, ^"progress", 1, 0.2)
 	tween.tween_callback(progress_dialog.close)
 	
-	var err := BoomBox.song.save(path)
-	
+	var err := BoomBox.save_song(filename)
 	if err:
 		progress_dialog.error(err)
-	
-	var decoded_path := path.uri_file_decode()
-	Variables.opened_file = decoded_path.get_basename().get_file()
 
 
 # TODO: Remember web exports
@@ -308,28 +304,6 @@ func export_song(path: String) -> void:
 		return
 
 
-func load_song_path(path: String) -> void:
-	var file := FileAccess.open(path, FileAccess.READ)
-	var parser := JSON.new()
-	
-	var err := parser.parse(file.get_as_text())
-	file.close()
-	
-	if err:
-		var msg := "Error opening project (code: %s)" % err
-		Utils.toast(msg)
-		printerr(msg)
-		return
-	
-	BoomBox.load_song(Song.new().from(parser.data))
-	Variables.opened_file = path.get_file().get_basename()
-
-
-func new_song() -> void:
-	BoomBox.load_song(Song.new())
-	Variables.opened_file = ""
-
-
 var _shadow_tween: Tween
 func show_shadow() -> void:
 	if _shadow_tween:
@@ -382,5 +356,5 @@ func _on_load_dialog_new_project() -> void:
 	var confirmed: bool = (await Utils.confirm_popup("DIALOG_CONFIRMATION_TITLE_NEW_PROJECT",
 			"DIALOG_CONFIRMATION_BODY_NEW_PROJECT"))
 	if confirmed:
-		new_song()
+		BoomBox.new_song()
 		load_dialog.hide() # normal hide() is fine, it's a hack anyway

@@ -29,7 +29,7 @@ func _populate() -> void:
 		close()
 		return
 	
-	line_edit.text = Variables.opened_file if Variables.opened_file else get_default_name()
+	line_edit.text = BoomBox.opened_file.get_basename() if BoomBox.opened_file else get_default_name()
 	line_edit.caret_column = line_edit.text.length()
 	_on_LineEdit_text_changed(line_edit.text) # Manually call the callback
 	

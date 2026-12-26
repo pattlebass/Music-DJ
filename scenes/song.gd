@@ -50,18 +50,20 @@ func disconnect_all() -> void:
 			disconnect(sig.name, connection.callable)
 
 
-func from(song: Dictionary) -> Song:
-	if song.has("format"):
-		format = song.format
-	if song.has("bpm"):
-		bpm = song.bpm
-	if song.has("data"):
-		data = song.data
-		# I hate that I have to do this...
-		for instrument in data.size():
-			data[instrument] = data[instrument].map(func(sample): return int(sample))
+static func from(dict: Dictionary) -> Song:
+	var song := Song.new()
 	
-	return self
+	if dict.has("format"):
+		song.format = dict.format
+	if dict.has("bpm"):
+		song.bpm = dict.bpm
+	if dict.has("data"):
+		song.data = dict.data
+		# I hate that I have to do this...
+		for instrument in song.data.size():
+			song.data[instrument] = song.data[instrument].map(func(sample): return int(sample))
+	
+	return song
 
 
 func set_tile(instrument: int, column_no: int, sample_index: int) -> void:
@@ -162,10 +164,3 @@ func is_column_empty(column_no: int) -> bool:
 			break
 	
 	return is_empty
-
-
-func save(path: String) -> Error:
-	var file = FileAccess.open(path, FileAccess.WRITE)
-	file.store_string(convert_to_json())
-	file.close()
-	return FileAccess.get_open_error()

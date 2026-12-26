@@ -14,7 +14,6 @@ const LOAD_ITEM = preload("res://scenes/dialogs/load_dialog/load_item/load_item.
 
 var selected_file := ""
 
-signal project_selected(path: String)
 signal new_project
 
 
@@ -34,7 +33,7 @@ func _populate() -> void:
 	
 	selected_file = ""
 	
-	var projects := Utils.list_files_in_directory("user://saves/Projects/", ["mdj"])
+	var projects := ProjectFileStore.list()
 	var items: Array[LoadItem] = []
 	
 	for i in projects:
@@ -52,8 +51,8 @@ func _cleanup() -> void:
 			i.queue_free()
 
 
-func load_song(path: String) -> void:
-	project_selected.emit(path)
+func load_song(filename: String) -> void:
+	BoomBox.load_song_from_filename(filename)
 	close()
 
 
@@ -63,7 +62,7 @@ func create_item(project_path: String) -> LoadItem:
 	
 	item.expanded.connect(scroll_container.ensure_control_visible.bind(item), CONNECT_DEFERRED)
 	item.button.text = project_path
-	item.open_button.pressed.connect(load_song.bind(Variables.projects_dir.path_join(project_path)))
+	item.open_button.pressed.connect(load_song.bind(project_path))
 	item.delete_button.pressed.connect(_on_delete_pressed.bind(item, project_path))
 	item.download_button.pressed.connect(_on_download_pressed.bind(project_path))
 	item.share_button.pressed.connect(_on_share_pressed.bind(project_path))
@@ -119,7 +118,7 @@ func _on_import_file_dialog_file_selected(path: String) -> void:
 		new_file.close()
 		
 		# Might be old format
-		var song := BoomBox.convert_project(new_path)
+		var song := ProjectFileStore.convert_project(new_path)
 		song.save(new_path)
 	
 	load_song(new_path)

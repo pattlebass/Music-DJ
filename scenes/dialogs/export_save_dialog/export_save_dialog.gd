@@ -10,7 +10,7 @@ func _ready() -> void:
 
 func open() -> void:
 	if DisplayServer.has_feature(DisplayServer.FEATURE_NATIVE_DIALOG_FILE):
-		native_file_dialog.current_file = Variables.opened_file if Variables.opened_file else get_default_name()
+		native_file_dialog.current_file = BoomBox.opened_file if BoomBox.opened_file else get_default_name()
 		native_file_dialog.popup_file_dialog()
 		return
 	super()

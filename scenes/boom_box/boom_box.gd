@@ -8,6 +8,7 @@ var song: Song
 var is_playing := false
 var undo_stack: Array[Song] = []
 var redo_stack: Array[Song] = []
+var opened_file: String = ""
 
 @onready var audio_player: AudioStreamPlayer = $AudioStreamPlayer
 @onready var preview_player: AudioStreamPlayer = $PreviewStreamPlayer
@@ -105,6 +106,24 @@ func play_preview_sample(instrument: int, sample: int) -> void:
 	preview_player.play()
 
 
+func save_song(filename: String) -> Error:
+	opened_file = filename
+	return ProjectFileStore.save_project(song, filename)
+
+
+func load_song_from_filename(file_name: String) -> void:
+	var loaded_song := ProjectFileStore.get_project(file_name)
+	if loaded_song == null:
+		return
+	load_song(loaded_song)
+	opened_file = file_name
+
+
+func new_song() -> void:
+	load_song(Song.new())
+	opened_file = ""
+
+
 func load_song(p_song: Song) -> void:
 	undo_stack.clear()
 	redo_stack.clear()
@@ -167,31 +186,6 @@ func _on_play_ended() -> void:
 
 func _on_audio_stream_player_finished() -> void:
 	stop()
-
-
-func convert_project(old_project: String) -> Song:
-	# DEPRECATED v2.0: Convert projects
-	var file := FileAccess.open(old_project, FileAccess.READ)
-	
-	var json_song = JSON.parse_string(file.get_as_text())
-	
-	if json_song == null:
-		# TODO: Create method to check if file is valid instead of returning empty song
-		var err_msg := "File (%s) is not json format." % old_project
-		printerr(err_msg)
-		Utils.toast(err_msg)
-		return Song.new()
-	
-	file.close()
-	
-	if json_song is Array:
-		return Song.new().from({"data": json_song})
-	
-	if json_song is Dictionary:
-		if json_song.format == 1:
-			return Song.new().from(json_song)
-	
-	return Song.new()
 
 
 # TEMP and HACK-y

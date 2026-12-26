@@ -14,7 +14,6 @@ const VIBRATION_MS = 40
 var TEMP_DIR := "user://_temp/"
 var saves_dir := "user://saves/"
 var projects_dir := "user://saves/Projects/"
-var opened_file := ""
 
 @onready var main: Control = get_node("/root/Main/")
 

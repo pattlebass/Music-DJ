@@ -26,7 +26,7 @@ func test_convert_to_json():
 
 func test_convert_from_dict():
 	var dict = {"bpm":123,"data":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],"format":1}
-	var song := Song.new().from(dict)
+	var song := Song.from(dict)
 	
 	assert_eq(123, song.bpm)
 	assert_eq(16, song.get_length())

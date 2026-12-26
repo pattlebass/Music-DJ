@@ -29,8 +29,8 @@ func move_web_project() -> void:
 		else:
 			print("Moved '%s' to '%s'" % [file_path, new_path])
 			
-			var song := BoomBox.convert_project(new_path)
-			var conv_err := song.save(new_path)
+			var song := ProjectFileStore.convert_project(new_path)
+			var conv_err := ProjectFileStore.save_project(song, new_path)
 			if conv_err:
 				print("Error %s when saving converted song." % conv_err)
 	
